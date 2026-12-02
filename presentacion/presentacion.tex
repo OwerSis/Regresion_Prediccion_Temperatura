@@ -1,0 +1,394 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% Codificación e idioma (100% compatible con pdflatex)
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\decimalpoint
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{hyperref}
+
+% Tema moderno y limpio basado en Madrid
+\usetheme{Madrid}
+\useinnertheme{circles}
+\setbeamertemplate{navigation symbols}{}
+
+% Paleta institucional moderna (Azul marino académico + Turquesa + Esmeralda)
+\definecolor{NavyPrimary}{RGB}{15, 44, 89}
+\definecolor{TealAccent}{RGB}{27, 107, 147}
+\definecolor{GreenWinner}{RGB}{20, 108, 67}
+\definecolor{WinnerBg}{RGB}{224, 245, 234}
+\definecolor{BaselineBg}{RGB}{253, 235, 235}
+\definecolor{SoftGray}{RGB}{245, 247, 250}
+\definecolor{DarkText}{RGB}{33, 37, 41}
+\definecolor{MutedText}{RGB}{90, 98, 106}
+
+\setbeamercolor{structure}{fg=NavyPrimary}
+\setbeamercolor{palette primary}{bg=NavyPrimary,fg=white}
+\setbeamercolor{palette secondary}{bg=TealAccent,fg=white}
+\setbeamercolor{palette tertiary}{bg=NavyPrimary!85!black,fg=white}
+\setbeamercolor{titlelike}{bg=NavyPrimary,fg=white}
+\setbeamercolor{frametitle}{bg=NavyPrimary,fg=white}
+\setbeamercolor{normal text}{fg=DarkText}
+\setbeamercolor{block title}{bg=NavyPrimary,fg=white}
+\setbeamercolor{block body}{bg=SoftGray,fg=DarkText}
+\setbeamercolor{block title example}{bg=GreenWinner,fg=white}
+\setbeamercolor{block body example}{bg=WinnerBg!60,fg=DarkText}
+\setbeamercolor{block title alerted}{bg=TealAccent,fg=white}
+\setbeamercolor{block body alerted}{bg=SoftGray,fg=DarkText}
+
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize items}[circle]
+
+% Pie de página limpio
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.36\paperwidth,ht=2.3ex,dp=1ex,leftskip=1em]{author in head/foot}%
+      \usebeamerfont{author in head/foot}Royer Apaza Quispe \;|\; UNA - Puno
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.44\paperwidth,ht=2.3ex,dp=1ex,center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}Estructura de Datos Avanzadas
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.20\paperwidth,ht=2.3ex,dp=1ex,rightskip=1em,right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% Metadatos de portada
+\title[Modelos de Regresión en Series Climáticas]{Aplicación y Análisis Comparativo de Modelos de Regresión}
+\subtitle{Predicción de Temperaturas Mínimas Diarias en Melbourne (1981--1982)}
+\author[Royer Apaza Quispe]{Estudiante: \textbf{Royer Apaza Quispe}}
+\institute[UNA - EPIS]{
+  \textbf{Universidad Nacional del Altiplano -- Puno}\\
+  Escuela Profesional de Ingeniería de Sistemas\\
+  Curso: Estructura de Datos Avanzadas
+}
+\date{\today}
+
+\begin{document}
+
+% =========================================================================
+% PORTADA
+% =========================================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% =========================================================================
+% 1. PROBLEMA
+% =========================================================================
+\section{Problema}
+\begin{frame}{1. Planteamiento del Problema}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \begin{block}{Contexto: Predicción Climática No Lineal}
+        \begin{itemize}\small
+          \item Los fenómenos meteorológicos exhiben \textbf{estacionalidad periódica} (veranos e inviernos) y variabilidad diaria de alta frecuencia.
+          \item Un modelo lineal simple no logra representar ciclos ondulatorios en múltiples estaciones.
+          \item Se evalúa cómo distintas \textbf{estructuras de datos y algoritmos de regresión} capturan esta no linealidad y su costo computacional.
+        \end{itemize}
+      \end{block}
+      \vspace{0.1em}
+      \begin{alertblock}{Definición de Variables}
+        \begin{itemize}\small
+          \item \textbf{Variable predictora ($X$):} Día consecutivo ($1, 2, \dots, 730$).
+          \item \textbf{Variable objetivo ($Y$):} Temperatura mínima diaria ($^{\circ}\text{C}$).
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{exampleblock}{Dataset: Melbourne Temperatures}
+        \begin{itemize}\small
+          \item \textbf{Fuente:} \textit{Daily Minimum Temperatures in Melbourne, Australia}.
+          \item \textbf{Volumen:} \textbf{730 registros reales} (2 años completos: 1981-01-01 a 1982-12-31), superando el mínimo exigido ($>200$).
+          \item \textbf{Rango térmico:} $0.0\,^{\circ}\text{C}$ a $26.3\,^{\circ}\text{C}$.
+          \item \textbf{Media y desv. est.:} $11.15 \pm 4.59\,^{\circ}\text{C}$.
+          \item \textbf{Calidad:} Limpieza de anomalías (\texttt{?0.2}, \texttt{?0.8}) y pie de archivo sin pérdida de días.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% 2. OBJETIVO
+% =========================================================================
+\section{Objetivo}
+\begin{frame}{2. Objetivos del Estudio}
+  \begin{block}{Objetivo General}
+    Implementar, evaluar y comparar el desempeño predictivo y el costo computacional de \textbf{8 modelos de regresión} sobre la serie climática bienal de temperaturas mínimas en Melbourne, analizando el impacto de sus estructuras de datos internas.
+  \end{block}
+  \vspace{0.5em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Objetivos Específicos (Modelado)}
+        \begin{enumerate}
+          \item Automatizar la carga, depuración de caracteres atípicos y partición controlada 80/20 con escalado mediante \texttt{Pipeline}.
+          \item Entrenar los 5 modelos obligatorios (\texttt{Regresion\_Lineal}, \texttt{KNNR}, \texttt{ANNR}, \texttt{DTR}, \texttt{SVMR}) y 3 modelos avanzados (\texttt{Polinomica}, \texttt{RFR}, \texttt{XGBoost}).
+        \end{enumerate}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Objetivos Específicos (Evaluación)}
+        \begin{enumerate}\setcounter{enumi}{2}
+          \item Cuantificar la precisión en prueba mediante \textbf{MSE, RMSE, MAE y $R^2$} y medir tiempos de entrenamiento y predicción en milisegundos.
+          \item Seleccionar el modelo óptimo equilibrando capacidad predictiva, comportamiento de residuos y eficiencia computacional.
+        \end{enumerate}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% 3. MÉTODOS (3 SLIDES)
+% =========================================================================
+\section{Métodos}
+\begin{frame}{3. Métodos: Preprocesamiento y Diseño Experimental}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Flujo de Limpieza y Preparación}
+        \begin{enumerate}
+          \item \textbf{Detección automática:} Localización del \texttt{.csv} y reconocimiento de columnas de fecha y temperatura.
+          \item \textbf{Depuración:} Remoción de \texttt{?} y espacios, conversión a \texttt{float} y descarte de líneas corruptas/nulas.
+          \item \textbf{Orden cronológico:} Filtrado exacto de los primeros 2 años (\textbf{730 registros}, días 1 a 730).
+          \item \textbf{Partición 80/20:} \textbf{584} observaciones para entrenamiento y \textbf{146} para prueba (\texttt{random\_state=42}).
+        \end{enumerate}
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{alertblock}{Escalado sin Fuga de Datos (\texttt{Pipeline})}
+        \begin{itemize}
+          \item Se aplica \texttt{StandardScaler} exclusivamente dentro de \texttt{Pipeline} en los modelos sensibles a escala:
+          \begin{itemize}
+            \item \texttt{KNNR} (distancias euclidianas)
+            \item \texttt{ANNR} (descenso de gradiente)
+            \item \texttt{SVMR} (kernel RBF)
+            \item \texttt{Polinomica} (estabilidad numérica grado 6)
+          \end{itemize}
+          \item Los modelos basados en árboles (\texttt{DTR}, \texttt{RFR}, \texttt{XGBoost}) son invariantes a transformaciones monótonas.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{3. Métodos: Modelos y Estructuras de Datos Internas}
+  \vspace{-0.2em}
+  \begin{table}
+    \centering
+    \scriptsize
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{@{}llll@{}}
+      \toprule
+      \textbf{Modelo} & \textbf{Tipo} & \textbf{Hiperparámetros Clave} & \textbf{Estructura de Datos Interna} \\
+      \midrule
+      \texttt{Regresion\_Lineal} & Oblig. & \texttt{LinearRegression()} & Matrices densas ($X^T X$, SVD/QR) \\
+      \texttt{KNNR} & Oblig. & \texttt{n\_neighbors=15, kd\_tree} + Scaler & \textbf{KD-Tree} (árbol de partición espacial) \\
+      \texttt{ANNR} & Oblig. & \texttt{MLP(64, 32), max\_iter=2000} + Scaler & Tensores y matrices de pesos sinápticos \\
+      \texttt{DTR} & Oblig. & \texttt{max\_depth=6, random\_state=42} & Árbol binario de decisión (CART) \\
+      \texttt{SVMR} & Oblig. & \texttt{kernel='rbf', C=10, gamma='scale'} & Matriz de Kernel RBF y vectores soporte \\
+      \texttt{Polinomica} & Adic. & \texttt{Poly(degree=6) + LinearReg} + Scaler & Matriz de Vandermonde (grado 6) \\
+      \texttt{RFR} & Adic. & \texttt{n\_estimators=100, max\_depth=8} & Bosque de 100 árboles binarios (Bagging) \\
+      \texttt{XGBoost} & Adic. & \texttt{n\_est=100, depth=4, lr=0.05} & Árboles secuenciales con bloques/histogramas \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \vspace{0.3em}
+  \centering
+  {\footnotesize \color{MutedText} Todos los modelos se evalúan sobre la misma partición 80/20 y sobre la malla continua \texttt{np.linspace(1, 730, 1000)}.}
+\end{frame}
+
+\begin{frame}{3. Métodos: Métricas de Evaluación y Costo Computacional}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \begin{block}{Métricas de Precisión en Prueba ($n = 146$)}
+        \vspace{-0.4em}
+        \begin{align*}
+          \text{MSE} &= \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2 &
+          \text{RMSE} &= \sqrt{\text{MSE}} \\[4pt]
+          \text{MAE} &= \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i| &
+          R^2 &= 1 - \frac{\sum_{i=1}^{n}(y_i - \hat{y}_i)^2}{\sum_{i=1}^{n}(y_i - \bar{y})^2}
+        \end{align*}
+      \end{block}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{alertblock}{Costo Computacional}
+        \begin{itemize}
+          \item Medido con \texttt{time.perf\_counter()} de alta resolución en \textbf{milisegundos (ms)}.
+          \item \textbf{$T_{\text{entren}}$ (ms):} Construcción de la estructura (ajuste de pesos, árboles o KD-Tree).
+          \item \textbf{$T_{\text{pred}}$ (ms):} Inferencia sobre las 146 instancias de prueba.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \vspace{0.4em}
+  \begin{exampleblock}{Criterio de Selección}
+    Se prioriza maximizar $R^2$ y minimizar RMSE/MAE en prueba, ponderando la latencia de entrenamiento e inferencia según las estructuras de datos subyacentes.
+  \end{exampleblock}
+\end{frame}
+
+% =========================================================================
+% 4. RESULTADOS (5 SLIDES)
+% =========================================================================
+\section{Resultados}
+\begin{frame}{4. Resultados: Tabla Comparativa de Métricas y Tiempos}
+  \vspace{-0.2em}
+  \begin{table}
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{@{}lrrrrrr@{}}
+      \toprule
+      \textbf{Modelo} & \textbf{$R^2$ $\uparrow$} & \textbf{MSE $\downarrow$} & \textbf{RMSE ($^{\circ}$C) $\downarrow$} & \textbf{MAE ($^{\circ}$C) $\downarrow$} & \textbf{T. Entren. (ms)} & \textbf{T. Pred. (ms)} \\
+      \midrule
+      \rowcolor{WinnerBg}
+      \textbf{RFR (Ganador)} & \textbf{0.6041} & \textbf{7.0120} & \textbf{2.6480} & \textbf{2.1305} & 110.8488 & 7.3790 \\
+      XGBoost & 0.5858 & 7.3364 & 2.7086 & 2.2151 & 79.0416 & 1.6183 \\
+      DTR & 0.5623 & 7.7529 & 2.7844 & 2.2525 & \textbf{1.2515} & 0.2463 \\
+      ANNR & 0.5441 & 8.0749 & 2.8416 & 2.3193 & 1186.4126 & 0.4479 \\
+      Polinomica & 0.5380 & 8.1830 & 2.8606 & 2.3410 & 2.0581 & 0.4445 \\
+      KNNR & 0.5376 & 8.1898 & 2.8618 & 2.3297 & 1.3594 & 1.0271 \\
+      SVMR & 0.5246 & 8.4208 & 2.9019 & 2.3363 & 13.6995 & 5.8551 \\
+      \rowcolor{BaselineBg}
+      Regresion\_Lineal & $-0.0251$ & 18.1552 & 4.2609 & 3.4674 & 1.3874 & \textbf{0.1827} \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \vspace{0.25em}
+  \begin{itemize}\footnotesize
+    \item \textbf{RFR} lidera las 4 métricas de precisión ($R^2 = 0.6041$, reduciendo el RMSE en \textbf{37.85\%} frente a la regresión lineal).
+    \item \textbf{DTR} y \textbf{KNNR (KD-Tree)} entrenan en $\sim 1.3\text{ ms}$, mientras \textbf{ANNR} demanda el mayor costo de entrenamiento ($1186.4\text{ ms}$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. Resultados: Contraste Lineal vs. No Lineal (8 Modelos)}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.66\textheight,keepaspectratio]{../graficos/comparativa_8_modelos.png}
+  \vspace{0.1em}
+  \begin{block}{}
+    \footnotesize \textbf{Hallazgo visual:} \texttt{Regresion\_Lineal} traza una recta casi plana ($R^2=-0.0251$), incapaz de seguir los dos ciclos anuales; los modelos de árboles (\texttt{RFR}, \texttt{XGBoost}, \texttt{DTR}), vecinos (\texttt{KNNR}), kernel (\texttt{SVMR}), red (\texttt{ANNR}) y polinomio reproducen fielmente las ondas estacionales.
+  \end{block}
+\end{frame}
+
+\begin{frame}{4. Resultados: Modelos de Mayor Precisión (RFR vs. XGBoost)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.64\textheight,keepaspectratio]{../graficos/modelo_RFR.png}
+      \vspace{0.2em}
+      \begin{exampleblock}{\footnotesize 1.er Lugar: Random Forest (\texttt{RFR})}
+        \scriptsize Promedia 100 árboles binarios (Bagging), logrando el menor error global ($\text{RMSE}=2.648\,^{\circ}\text{C}$, $\text{MAE}=2.131\,^{\circ}\text{C}$).
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.64\textheight,keepaspectratio]{../graficos/modelo_XGBoost.png}
+      \vspace{0.2em}
+      \begin{alertblock}{\footnotesize 2.do Lugar: Gradient Boosting (\texttt{XGBoost})}
+        \scriptsize Curva escalonada más regularizada ($\text{RMSE}=2.709\,^{\circ}\text{C}$), entrenando 29\% más rápido y prediciendo 4.6$\times$ más rápido que RFR.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{4. Resultados: Comparativa Cuantitativa de $R^2$ y RMSE}
+  \centering
+  \includegraphics[width=0.93\textwidth,height=0.73\textheight,keepaspectratio]{../graficos/comparativa_metricas.png}
+  \vspace{0.2em}
+  \begin{itemize}\footnotesize
+    \item Los \textbf{7 modelos no lineales} se agrupan en $R^2 \in [0.5246, 0.6041]$ y $\text{RMSE} \in [2.648, 2.902]\,^{\circ}\text{C}$.
+    \item Los ensambles de árboles (\texttt{RFR} y \texttt{XGBoost}) superan tanto al árbol simple (\texttt{DTR}) como a los aproximadores suaves (\texttt{ANNR}, \texttt{Polinomica}, \texttt{KNNR}, \texttt{SVMR}).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. Resultados: Análisis de Residuos del Modelo Ganador (RFR)}
+  \centering
+  \includegraphics[width=0.93\textwidth,height=0.61\textheight,keepaspectratio]{../graficos/residuos_mejor_modelo.png}
+  \vspace{0.1em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\footnotesize Homocedasticidad Temporal}
+        \scriptsize Los errores se distribuyen aleatoriamente en torno a $0\,^{\circ}\text{C}$ durante los 730 días, sin patrones estacionales residuales.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{exampleblock}{\footnotesize Normalidad Estadística}
+        \scriptsize Media $= 0.219\,^{\circ}\text{C}$, $\sigma = 2.648\,^{\circ}\text{C}$ y prueba \textbf{Shapiro-Wilk $p = 0.6640 > 0.05$}: errores consistentes con ruido climático gaussiano.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SELECCIÓN DEL MEJOR MODELO Y CONCLUSIONES
+% =========================================================================
+\section{Conclusiones}
+\begin{frame}{Selección del Mejor Modelo y Conclusiones Finales}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Equilibrio Precisión vs. Costo Computacional}
+        \begin{itemize}\small
+          \item \textbf{Máxima precisión:} \texttt{RFR} ($R^2 = 0.6041$, $\text{RMSE} = 2.648\,^{\circ}\text{C}$) con $110.8\text{ ms}$ de entrenamiento y $7.38\text{ ms}$ de inferencia.
+          \item \textbf{Mejor balance global:} \texttt{XGBoost} ($R^2 = 0.5858$) reduce el tiempo de inferencia a $1.62\text{ ms}$.
+          \item \textbf{Ultra baja latencia:} \texttt{DTR} ($R^2 = 0.5623$, $1.25\text{ ms}$ tren / $0.25\text{ ms}$ pred.) y \texttt{KNNR} con \textbf{KD-Tree} ($1.36\text{ ms}$ tren).
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Conclusiones Principales}
+        \begin{enumerate}\small
+          \item La estacionalidad bienal de Melbourne invalida la regresión lineal ($R^2 = -0.0251$) y demuestra la necesidad de modelos no lineales.
+          \item Las estructuras de árboles en ensamble (\texttt{RFR}, \texttt{XGBoost}) capturan mejor la variabilidad local y reducen el RMSE hasta en \textbf{37.85\%}.
+          \item El techo explicativo ($R^2 \approx 0.60$) refleja que una sola variable temporal ($X=\text{Día}$) explica el ciclo estacional, pero no frentes meteorológicos aleatorios diarios.
+        \end{enumerate}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% ENLACE AL CÓDIGO
+% =========================================================================
+\section{Enlace al Código}
+\begin{frame}{Enlace al Código Fuente y Recursos del Proyecto}
+  \vspace{0.3em}
+  \begin{center}
+    {\Large \bfseries \color{NavyPrimary} Repositorio y Notebook Reproducible}\\[0.4em]
+    {\small Todo el código (\texttt{proyecto\_regresion.ipynb}), gráficas a 300 dpi (\texttt{graficos/}), métricas (\texttt{resultados/}) y fuente LaTeX (\texttt{presentacion/}) se encuentran disponibles en:}
+  \end{center}
+  \vspace{0.8em}
+  \begin{center}
+    \begin{tikzpicture}
+      \node[
+        draw=NavyPrimary,
+        line width=1.4pt,
+        rounded corners=8pt,
+        fill=SoftGray,
+        inner sep=16pt,
+        text width=0.84\textwidth,
+        align=center
+      ] {
+        {\color{TealAccent}\bfseries \large ENLACE PÚBLICO (GitHub)}\\[0.6em]
+        {\ttfamily \normalsize \color{DarkText} \url{https://github.com/OwerSis/Regresion_Prediccion_Temperatura}}\\[0.35em]
+        {\footnotesize \color{MutedText} Código fuente, notebook ejecutado, gráficas (300 dpi) y presentación}
+      };
+    \end{tikzpicture}
+  \end{center}
+  \vspace{1.0em}
+  \begin{center}
+    {\large \bfseries \color{NavyPrimary} ¡Muchas gracias por su atención!}\\[0.3em]
+    {\small \color{MutedText} Royer Apaza Quispe \;$\cdot$\; Escuela Profesional de Ingeniería de Sistemas \;$\cdot$\; UNA - Puno}
+  \end{center}
+\end{frame}
+
+\end{document}

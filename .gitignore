@@ -1,0 +1,21 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# LaTeX auxiliary files
+presentacion/*.aux
+presentacion/*.log
+presentacion/*.nav
+presentacion/*.out
+presentacion/*.snm
+presentacion/*.toc
+presentacion/*.fls
+presentacion/*.fdb_latexmk
+presentacion/*.synctex.gz
+
+# OS files
+.DS_Store
+Thumbs.db
